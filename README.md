@@ -193,6 +193,8 @@ The table below lists each tool used in this report and its purpose.
 
 I conducted a reconnaissance assessment using **whois, whatWeb, nslookup, curl, Wafw00f, and dnsrecon**. The purpose was to understand the target's publicly visible infrastructure, identify technologies in use, and determine potential entry points for further testing.
 
+![whois output](1.png)
+
 I began by using **whois** to retrieve publicly available domain registration details and identify the domain's associated name servers. The results provided useful insights into the domain's registration information and aspects of its hosting infrastructure.
 
 Next, I used **whatweb** was used to fingerprint the target website and identify technologies exposed through its web interface. The information gathered was intended to help identify the application's technology stack and potential areas requiring further security assessment.
@@ -256,6 +258,18 @@ Potential consequences include:
 
 The vulnerability was assigned a critical rating because the exploitation resulted in access to confidential patient information.
 
+**Recommendations**
+
+- Use parameterised SQL queries and prepared statements.
+- Avoid constructing SQL queries through direct string concatenation.
+- Implement server-side input validation.
+- Apply least-privilege permissions to database accounts.
+- Implement secure error handling to prevent database information disclosure.
+- Conduct a code review of all database-interacting application components.
+- Introduce database activity monitoring and alerting.
+- Perform a retest after remediation.
+  
+
 ## 8.2 Finding 02: Exposed Directories and Information Disclosure
 
 <Severity: HIGH — provisional>
@@ -273,6 +287,16 @@ This type of weakness can occur when sensitive files or administrative resources
 
 
 **Evidence**
+
+**Recommendations**
+
+- Remove unnecessary publicly accessible files and directories.
+- Disable directory listing where it is not required.
+- Implement authentication and authorisation checks.
+- Store sensitive files outside the public web root.
+- Apply restrictive file and directory permissions.
+- Review web server configuration.
+- Monitor suspicious requests to sensitive paths.
 
 
 ## 8.3 Finding 03: Exposure of Confidential Patient Laboratory Reports
@@ -293,6 +317,17 @@ The exposure demonstrates the potential failure of application-level access cont
 Unauthorised access to patient laboratory reports creates significant privacy and confidentiality risks.
 
 **Evidence**
+
+**Recommendations**
+
+- Enforce server-side access controls on all patient documents.
+- Implement role-based access control.
+- Ensure patient records can only be accessed by authorised personnel.
+- Use secure document storage mechanisms.
+- Apply encryption at rest and in transit.
+- Implement access logging and monitoring.
+- Review database permissions and application authentication.
+- Investigate whether any real patient data has been accessed by unauthorised parties.
 
 ## 8.4 Finding 04: Weak PDF Document Password Protection
 
@@ -315,6 +350,14 @@ If password recovery is successful, the confidentiality provided by the document
 
 **Evidence**
 
+**Recommendations**
+
+- Use strong, unique document passwords.
+- Avoid predictable passwords and reused credentials.
+- Apply modern encryption supported by the document format.
+- Restrict document distribution.
+- Store sensitive reports in authenticated document management systems.
+- Implement additional access controls rather than relying solely on PDF passwords.
 
 ## 8.5 Finding 05: Potential Exposure of Employee Salary and Shareholder Information
 
@@ -333,6 +376,16 @@ The investigation I carried out involved examining available information and doc
 Unauthorised access to employee salary information could result in Employee privacy violations.
 
 **Evidence**
+
+**Recommendations**
+
+- Restrict access to employee and shareholder records.
+- Apply role-based access control.
+- Encrypt confidential organisational documents.
+- Review public web directories for sensitive files.
+- Implement data loss prevention controls.
+- Monitor access to financial and corporate records.
+- Conduct periodic exposure assessments.
 
 
 # 9. MILESTONE RESULTS
@@ -361,7 +414,7 @@ Based on the information collected during the  assessment I used the following q
 | **Informational** | Observations that provide useful security information but are not necessarily vulnerabilities. |
 
 
-## Summary of Findings
+## 10.2 Summary of Findings
 
 | **Finding** | **Severity** | **Validation status** |
 |---|---|
@@ -372,79 +425,60 @@ Based on the information collected during the  assessment I used the following q
 | **Salary and Shareholder Exposure** | Critical, conditional | Successful unauthorised access |
 
 
+# 11. REMEDIATION PLAN
+
+The following remediation activities are recommended, prioritised by risk.
+
+## 11.1 Immediate Actions
+
+- Investigate and remediate the SQL injection vulnerability.
+- Review database access permissions.
+- Restrict access to patient records and laboratory reports.
+- Review publicly accessible directories for sensitive documents.
+- Investigate potential exposure of employee and shareholder records.
+- Review server and application logs for suspicious access.
+
+## 11.2 Short-Term Actions
+
+- Conduct a secure code review of database interactions.
+- Implement parameterised queries throughout the application.
+- Strengthen authentication and authorisation mechanisms.
+- Review PDF encryption and password policies.
+- Configure secure HTTP response headers.
+- Implement centralised logging and monitoring.
+
+## 11.3 Long-Term Actions
+
+- Establish a vulnerability management programme.
+- Conduct periodic penetration tests.
+- Implement secure software development practices.
+- Provide application security training to developers.
+- Establish data classification and handling policies.
+- Implement regular security configuration reviews.
+- Develop an incident response procedure for suspected data exposure.
 
 
-The practical exercises focused primarily on reconnaissance, information gathering, and network host discovery. No exploitation activities or vulnerability testing were conducted during these two modules.
+# 12. Conclusion
 
-It is important to note that the disclosure of software versions, IP addresses, or DNS records does not inherently indicate the existence of a security vulnerability. Additional authorized security assessments and validation would be necessary to determine whether any actual vulnerabilities are present.
+As part of Week 2 of my Cybersecurity and Ethical Hacking internship, I successfully conducted a  penetration testing assessment of Mediroza General Hospital to evaluate the security of its publicly accessible web application and identify weaknesses that could expose confidential information.
 
-# 6. Recommendations
+The assessment involved reconnaissance, fingerprinting, DNS enumeration, HTTP header analysis, directory enumeration, SQL injection testing, and document security analysis.
 
-Based on the observations from these activities, I recommend the following security improvements:
+The most significant reported finding was the successful exploitation of an SQL injection weakness, which resulted in access to patient records. This demonstrates a serious deficiency in the application's protection of sensitive healthcare information.
 
-1.  **Review publicly exposed technology information**  
-    Organizations should conduct regular assessments of publicly exposed information relating to their web technologies, content management systems (CMS), and installed plugins.
+Directory enumeration also provided additional paths for investigation, while the document security assessment examined the effectiveness of PDF password protection.
 
-2.  **Keep software updated**  
-    CMS platforms, plugins and other web technologies should be regularly updated and reviewed against current security advisories.
+The assessment highlights the importance of implementing secure database queries, appropriate access controls, secure document storage, and continuous security monitoring.
 
-3.  **Review HTTP headers**  
-    HTTP response headers should be periodically assessed to identify and minimize the disclosure of unnecessary technical information about the web server and application.
+Mediroza General Hospital should prioritise remediation of the reported SQL injection vulnerability and investigate all potential exposure of confidential patient and organisational information.
 
-4.  **Review DNS records regularly**  
-    DNS records should undergo periodic reviews to ensure that only essential information and authorized services are accessible to the public.
 
-5.  **Properly configure and monitor the WAF**  
-    Ensure that the Web Application Firewall (WAF), identified as ModSecurity, remains enabled and properly configured to help detect and mitigate common web-based attacks.
 
-6.  **Perform regular internal network discovery**  
-    Organizations should conduct regular network scans to identify active devices and maintain visibility into connected assets within their network infrastructure.
 
-7.  **Investigate unknown devices**  
-    Any unfamiliar or unexpected devices identified during network scans should be promptly investigated and verified to ensure they are authorized to access the network.
 
-8.  **Maintain network documentation**  
-    Network topology diagrams and device inventories should be properly documented and periodically updated to maintain an accurate record of the network infrastructure.
 
-9.  **Perform security testing with authorization**  
-    Reconnaissance and network scanning activities must be conducted exclusively on systems and networks for which explicit authorization has been obtained.
 
-# 7. Conclusion
-
-As part of Week 2 of my Cybersecurity and Ethical Hacking internship, I successfully completed hands-on exercises focused on footprinting, reconnaissance, and network scanning.
-
-During the footprinting exercise, I utilized six Kali Linux tools to gather and analyze publicly available information about the target domain. Through this activity, I gained practical experience using WHOIS to retrieve domain registration details, WhatWeb to identify web technologies, Nslookup to resolve domain names to IP addresses, Curl to examine HTTP response headers, Wafw00f to detect Web Application Firewalls (WAFs), and DNSRecon to enumerate DNS records and gather further information about the domain's infrastructure.
-
-During the network scanning exercise, I utilized **Zenmap** to examine my local network configuration and identify active hosts. I also gathered information about the discovered devices, including their corresponding IP and MAC addresses, and generated a network topology to visualize the structure of the local network.
-
-These exercises reinforced my understanding of the importance of information gathering in cybersecurity. They demonstrated that, even without attempting to exploit a system, security professionals can obtain valuable insights into a target environment by systematically analyzing publicly available information, technical details, and network responses.
-
-I also gained a better understanding of the importance of clear and structured technical documentation. An effective cybersecurity report should clearly outline the activities performed, the findings obtained, their security implications, the potential risks identified, and the recommended measures for mitigating those risks.
-
-Finally, I reinforced my understanding that all reconnaissance and network scanning activities must be conducted within an explicitly authorized scope. Both exercises were carried out as part of the assigned educational cybersecurity laboratory activities.
-
-# 8. Evidences Collected
-
-*Screenshots collected as evidence during the activities :*
-
-![whois output](1.png)
-
-![whatweb output](3.png)
-
-![nslookup output](4.png)
-
-![curl output](5.png)
-
-![wafw00f output](6.png)
-
-![dnsrecon output](7.png)
-
-![Zenmap scan and topology](8.png)
-
-![Zenmap scan and topology](9.png)
-
-[Topology Image and Pdf](https://github.com/TheAlchemist2257/NETWORKWALKS-B084-WK2-PM1-PM5-CYBERSECURITY-PENTESTING-REPORT/blob/main/topology.pdf)
 
 #
 
-*Prepared as part of the Networkwalks Cybersecurity and Ethical Hacking Internship — Week 2. This report documents the practical exercises, observations, and findings based on the activities performed and the supporting screenshots and exported network topology provided.*
+*Prepared as part of the Networkwalks Cybersecurity and Ethical Hacking Internship — Week 4. This report documents the practical exercises, observations, and findings based on the activities performed and the supporting screenshots and exported network topology provided.*
