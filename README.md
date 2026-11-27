@@ -106,17 +106,12 @@ The assessment had the following objectives:
 The engagement was restricted to the following authorised target:
 
 | **Item** | **Description** |
-
+|---|---|
 | **Client** | Mediroza General Hospital |
-
 | **Domain** | medirozahospital.com |
-
 | **URL** | https://medirozahospital.com |
-
 | **Testing type** | External black-box |
-
 | **Duration** | Five days |
-
 | **Authorisation** | Written permission granted |
 
 # 5. METHODOLOGY
