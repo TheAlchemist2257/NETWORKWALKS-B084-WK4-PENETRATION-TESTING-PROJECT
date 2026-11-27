@@ -32,6 +32,9 @@ Please be aware that unauthorized access to computer systems is a criminal offen
 
 **Always act ethically, obtain proper authorization, and comply with applicable laws and regulations when conducting cybersecurity activities.**
 
+
+---
+
 # 2. Executive Summary
 
 ## 2.1 Overview
@@ -74,6 +77,9 @@ The identified weaknesses could have significant consequences for the hospital, 
 - Reputational damage and loss of patient confidence.
 - Financial and regulatory consequences.
 
+
+---
+
 # 3. Introduction
 
 ## 3.1 Background
@@ -99,6 +105,9 @@ The assessment had the following objectives:
 - Investigate potential exposure of employee salary and shareholder information.
 - Document findings and provide appropriate remediation recommendations.
 
+
+---
+
 # 4. SCOPE AND RULES OF ENGAGEMENT
 
 ## 4.1 Scope
@@ -113,6 +122,9 @@ The engagement was restricted to the following authorised target:
 | **Testing type** | External black-box |
 | **Duration** | Five days |
 | **Authorisation** | Written permission granted |
+
+
+---
 
 # 5. METHODOLOGY
 
@@ -165,6 +177,7 @@ The investigation targeted:
 The final stage involved documenting the assessment, analysing the security implications of validated findings, classifying risks, and providing remediation recommendations.
 
 
+---
 
 # 6. Tools Used
 
@@ -185,6 +198,8 @@ The table below lists each tool used in this report and its purpose.
 | SQL Injection testing     | Evaluating database input handling and identifying weaknesses that could permit unauthorised data access.SQL Injection testing  |
 
 
+---
+
 # 7. TECHNICAL ASSESSMENT AND FINDINGS
 
 ## 7.1 Reconnaissance and Information Gathering
@@ -193,22 +208,32 @@ The table below lists each tool used in this report and its purpose.
 
 I conducted a reconnaissance assessment using **whois, whatWeb, nslookup, curl, Wafw00f, and dnsrecon**. The purpose was to understand the target's publicly visible infrastructure, identify technologies in use, and determine potential entry points for further testing.
 
-![whois output](1.png)
-
 I began by using **whois** to retrieve publicly available domain registration details and identify the domain's associated name servers. The results provided useful insights into the domain's registration information and aspects of its hosting infrastructure.
+
+![whois output](1.png)
 
 Next, I used **whatweb** was used to fingerprint the target website and identify technologies exposed through its web interface. The information gathered was intended to help identify the application's technology stack and potential areas requiring further security assessment.
 
+![whois output](2.png)
+
 I used **nslookup** and **DNSRecon** to perform a DNS lookup, examine the target's DNS configuration, and resolve the domain name to its corresponding IP address. The query returned **199.188.201.16** as the resolved IP address.
+
+![whois output](3.png)
+
+![whois output](4.png)
 
 I used **Curl** with the `-I` option to retrieve and examine the website's HTTP response headers. This provided additional insights into the web server's responses and revealed Server information, redirect behaviour, Security-related HTTP headers, and other potentially sensitive response information.
 
-I used Wafw00f was used to determine whether the target application was protected by a detectable Web Application Firewall. The purpose was to understand the security controls exposed by the application during external testing. A WAF detection result alone does not establish whether the application is secure or vulnerable.
+![whois output](5.png)
 
-Finally, I used **DNSRecon** to perform DNS enumeration and gather additional information about the domain's DNS infrastructure. The results revealed details about its name servers, mail servers, SPF/TXT records, service records, and associated DNS software information.
+Finally, I used Wafw00f was used to determine whether the target application was protected by a detectable Web Application Firewall. The purpose was to understand the security controls exposed by the application during external testing. A WAF detection result alone does not establish whether the application is secure or vulnerable.
+
+![whois output](6.png)
+
 
 The reconnaissance phase provided an initial understanding of the target's publicly exposed web infrastructure and established the foundation for subsequent application security testing.
 
+---
 
 # 8. VULNERABILITY ASSESSMENT
 
@@ -252,6 +277,10 @@ Potential consequences include:
 
 **Evidence**
 
+![whois output](7.png)
+
+![whois output](8.png)
+
 **Risk Rating**
 
 **Critical**
@@ -288,6 +317,13 @@ This type of weakness can occur when sensitive files or administrative resources
 
 **Evidence**
 
+![whois output](9.png)
+
+![whois output](10.png)
+
+![whois output](11.png)
+
+
 **Recommendations**
 
 - Remove unnecessary publicly accessible files and directories.
@@ -317,6 +353,14 @@ The exposure demonstrates the potential failure of application-level access cont
 Unauthorised access to patient laboratory reports creates significant privacy and confidentiality risks.
 
 **Evidence**
+
+![whois output](16.png)
+
+![whois output](13.png)
+
+![whois output](14.png)
+
+![whois output](15.png)
 
 **Recommendations**
 
@@ -350,6 +394,12 @@ If password recovery is successful, the confidentiality provided by the document
 
 **Evidence**
 
+![whois output](17.png)
+
+![whois output](18.png)
+
+![whois output](16.png)
+
 **Recommendations**
 
 - Use strong, unique document passwords.
@@ -377,6 +427,10 @@ Unauthorised access to employee salary information could result in Employee priv
 
 **Evidence**
 
+![whois output](19.png)
+
+![whois output](20.png)
+
 **Recommendations**
 
 - Restrict access to employee and shareholder records.
@@ -387,17 +441,19 @@ Unauthorised access to employee salary information could result in Employee priv
 - Monitor access to financial and corporate records.
 - Conduct periodic exposure assessments.
 
+---
 
 # 9. MILESTONE RESULTS
 
 | **Milestone** | **Assessment activity** | **Result** |
-|---|---|
+|---|---| --- |
 | **M1: Initial Access** | Reconnaissance, directory enumeration and SQL injection testing | SQL injection reportedly provided access to patient records. |
 | **M2: Data Extraction** | PDF encryption analysis and password recovery | Recovery testing conducted; individual file results require evidence. |
 | **M3: Sensitive Data Exposure** | Investigation of salaries and shareholder information | Investigation objective established; exposure must be supported by evidence. |
 | **M4: Reporting** | Documentation and remediation recommendations | Documented in this report. |
 
 
+---
 
 # 10. RISK ASSESSMENT
 
@@ -417,13 +473,14 @@ Based on the information collected during the  assessment I used the following q
 ## 10.2 Summary of Findings
 
 | **Finding** | **Severity** | **Validation status** |
-|---|---|
+|---|---|--- |
 | **SQL Injection** | Critical | Successfully exploited|
 | **Directory Exposure** | High, provisional | Enumeration performed succesfully|
 | **Patient Report Exposure** | Critical | Successful access |
 | **Weak PDF Password Protection** | High, provisional | Recovery successful |
 | **Salary and Shareholder Exposure** | Critical, conditional | Successful unauthorised access |
 
+---
 
 # 11. REMEDIATION PLAN
 
@@ -457,6 +514,7 @@ The following remediation activities are recommended, prioritised by risk.
 - Implement regular security configuration reviews.
 - Develop an incident response procedure for suspected data exposure.
 
+---
 
 # 12. Conclusion
 
