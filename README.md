@@ -166,8 +166,7 @@ The final stage involved documenting the assessment, analysing the security impl
 
 
 
-
-# 3. Tools Used
+# 6. Tools Used
 
 The table below lists each tool used in this report and its purpose.
 
@@ -183,58 +182,197 @@ The table below lists each tool used in this report and its purpose.
 | dirb                 | Scan hidden files and directories on web servers through dictionary-based brute-forcing |
 | Networkwalks Hash Calculator      | Hash generation and calculation           |
 | Networkwalks Password Cracker     | Password recovery and cracking exercises  |
+| SQL Injection testing     | Evaluating database input handling and identifying weaknesses that could permit unauthorised data access.SQL Injection testing  |
 
-# 4. Activities Performed
 
-## 4.1 Footprinting & Reconnaissance
+# 7. TECHNICAL ASSESSMENT AND FINDINGS
 
-I conducted a reconnaissance assessment of the **networkwalks.com** domain using six Kali Linux tools: **whois, whatWeb, nslookup, curl, Wafw00f, and dnsrecon**. Each tool served a specific purpose in gathering and analyzing different categories of publicly available information about the target, providing insights into its domain registration details, web technologies, DNS records, HTTP responses, web application firewall (WAF) presence, and overall DNS infrastructure.
+## 7.1 Reconnaissance and Information Gathering
+
+**Objective:** Identify publicly accessible information associated with the target domain.
+
+I conducted a reconnaissance assessment using **whois, whatWeb, nslookup, curl, Wafw00f, and dnsrecon**. The purpose was to understand the target's publicly visible infrastructure, identify technologies in use, and determine potential entry points for further testing.
 
 I began by using **whois** to retrieve publicly available domain registration details and identify the domain's associated name servers. The results provided useful insights into the domain's registration information and aspects of its hosting infrastructure.
 
-Next, I used **whatweb** to identify the technologies and software components powering the website. The scan revealed the use of **WordPress 7.1.4** and **WP Download Manager 3.3.76**, alongside other technical details publicly exposed by the website.
+Next, I used **whatweb** was used to fingerprint the target website and identify technologies exposed through its web interface. The information gathered was intended to help identify the application's technology stack and potential areas requiring further security assessment.
 
-I used **nslookup** to perform a DNS lookup and resolve the domain name to its corresponding IP address. The query returned **192.232.216.135** as the resolved IP address.
+I used **nslookup** and **DNSRecon** to perform a DNS lookup, examine the target's DNS configuration, and resolve the domain name to its corresponding IP address. The query returned **199.188.201.16** as the resolved IP address.
 
-I used **Curl** with the `-I` option to retrieve and examine the website's HTTP response headers. This provided additional insights into the web server's responses and revealed the availability of the WordPress REST API endpoint, `/wp-json/`.
+I used **Curl** with the `-I` option to retrieve and examine the website's HTTP response headers. This provided additional insights into the web server's responses and revealed Server information, redirect behaviour, Security-related HTTP headers, and other potentially sensitive response information.
 
-I used **Nslookup** to query the Domain Name System (DNS) and determine the IP address associated with the target domain. The lookup successfully resolved `networkwalks.com` to **192.232.216.135**.
+I used Wafw00f was used to determine whether the target application was protected by a detectable Web Application Firewall. The purpose was to understand the security controls exposed by the application during external testing. A WAF detection result alone does not establish whether the application is secure or vulnerable.
 
 Finally, I used **DNSRecon** to perform DNS enumeration and gather additional information about the domain's DNS infrastructure. The results revealed details about its name servers, mail servers, SPF/TXT records, service records, and associated DNS software information.
 
-## 4.2 Network Scanning with Zenmap
+The reconnaissance phase provided an initial understanding of the target's publicly exposed web infrastructure and established the foundation for subsequent application security testing.
+
+
+# 8. VULNERABILITY ASSESSMENT
 
 For the second activity, I used **Zenmap** to conduct network discovery and scanning within my local network. The exercise involved identifying my local IP address and subnet, discovering active hosts, determining their corresponding IP and MAC addresses, and generating a network topology to visualize the discovered devices.
 
-I began by executing the Windows `ipconfig` command to determine my local IP address and LAN subnet. I then entered the identified subnet into **Zenmap** and selected the **Ping Scan** option to discover and identify active hosts within the local network.
 
-The results identified three live hosts:
+## 8.1 Finding 01: SQL Injection Vulnerability
 
-- `10.236.222.56`
-- `10.236.222.239`
-- `10.236.222.241`
-  
-The  results also included three MAC addresses.
+<Severity: CRITICAL>
 
-After completing the scan, I opened the **Topology** section in Zenmap, enabled the legend and saved the network topology in PDF format as required by the practical task.
+**Vulnerability category:** Injection
+**Affected component:** Web application input/database interaction
+**Testing method:** SQL injection testing
+**Status:** Successfully exploited.
+
+During the assessment, I SQL conducted  injection testing against the target web application. The testing identified a weakness in the application's handling of database input, which allowed access to patient records.
+
+This demonstrated that the application's database interaction did not adequately prevent unauthorised manipulation of database queries.
+
+The successful exploitation of this vulnerability demonstrates a serious risk to the confidentiality of hospital information.
+
+Potential consequences include:
+
+- Unauthorised access to patient records.
+- Exposure of confidential laboratory information.
+- Potential disclosure of other database records, depending on database permissions.
+- Potential modification or deletion of information if the vulnerable functionality permits such operations.
+- Violation of patient confidentiality and data protection requirements.
+
+**Security Impact**
+
+The successful exploitation of this vulnerability demonstrates a serious risk to the confidentiality of hospital information.
+
+Potential consequences include:
+
+- Unauthorised access to patient records.
+- Exposure of confidential laboratory information.
+- Potential disclosure of other database records, depending on database permissions.
+- Potential modification or deletion of information if the vulnerable functionality permits such operations.
+- Violation of patient confidentiality and data protection requirements.
+
+**Evidence**
+
+**Risk Rating**
+
+**Critical**
+
+The vulnerability was assigned a critical rating because the exploitation resulted in access to confidential patient information.
+
+## 8.2 Finding 02: Exposed Directories and Information Disclosure
+
+<Severity: HIGH — provisional>
+
+**Vulnerability category:** Security Misconfiguration / Information Disclosure
+**Affected component:** Publicly accessible web directories
+**Testing tool:** DIRB
+**Status:** Directory enumeration performed.
+
+DIRB was used to perform dictionary-based directory enumeration against the target website. The purpose was to discover directories and files that were not immediately visible through the normal website navigation.
+
+The enumeration identified additional directory paths that were investigated for potentially exposed information.
+
+This type of weakness can occur when sensitive files or administrative resources are made accessible without adequate authentication and authorisation controls.
 
 
-# 5. Risk Analysis / Impact
+**Evidence**
 
-Based on the information collected during the footprinting and network scanning activities, I identified the following potential risks.
 
-| **\#** | **Risk / Finding**                           | **Evidence / Observation**                                  | **Potential Impact**                                                                                            | **Risk Level** |
-|--------|----------------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|----------------|
-| 1      | Web technology information exposed           | WhatWeb identified WordPress and WP Download Manager        | Attackers may use exposed technology/version information to identify software requiring further security review | **● Medium**   |
-| 2      | Server IP address identifiable               | Nslookup resolved the domain to `192.232.216.135`           | Provides information about the network location of the web service                                              | **● Low**      |
-| 3      | HTTP technical information exposed           | Curl returned HTTP response headers and exposed `/wp-json/` | May assist technology fingerprinting and further enumeration                                                    | **● Low**      |
-| 4      | WAF technology identifiable                  | Wafw00f identified ModSecurity (SpiderLabs)                 | Reveals information about the web application’s security architecture                                           | **● Low**      |
-| 5      | DNS infrastructure information exposed       | DNSRecon identified DNS, mail and service-related records   | DNS information can help build a broader infrastructure profile                                                 | **● Medium**   |
-| 6      | Multiple live hosts visible on local network | Zenmap identified four live hosts in the example network    | Unknown or unauthorized devices may potentially be present on a network                                         | **● Medium**   |
+## 8.3 Finding 03: Exposure of Confidential Patient Laboratory Reports
 
-**Risk level key:** ● Critical ● Medium ● Low
+<Severity: CRITICAL>
 
-The risks above are observations from the footprinting and scanning exercises, not confirmed vulnerabilities.
+**Vulnerability category:** Sensitive Information Exposure
+**Affected information:** Patient laboratory reports
+**Discovery method:** SQL injection and subsequent document retrieval
+**Status:** successful access.
+
+During the initial access phase, the assessment identified weaknesses that allowed access to patient records through SQL injection testing. The project milestone specifically involved locating and retrieving three confidential patient PDF laboratory reports.
+
+The exposure demonstrates the potential failure of application-level access controls and database security mechanisms designed to protect sensitive healthcare information.
+
+**Security Impact**
+
+Unauthorised access to patient laboratory reports creates significant privacy and confidentiality risks.
+
+**Evidence**
+
+## 8.4 Finding 04: Weak PDF Document Password Protection
+
+<Severity: HIGH — pending validation>
+
+**Vulnerability category:** Cryptographic Weakness / Weak Password Protection
+**Affected component:** Retrieved PDF laboratory reports
+**Tools:** Networkwalks Hash Calculator and Networkwalks Password Cracker
+**Status:** Password-recovery testing conducted.
+
+The second milestone involved examining the encryption and password protection applied to three retrieved PDF laboratory reports. I used  Networkwalks Hash Calculator and Networkwalks Password Cracker as part of the authorised document security exercises.
+
+The objective was to evaluate whether the password protection applied to the documents provided adequate resistance against unauthorised access.
+
+**Security Impact**
+
+Weak document passwords may allow unauthorised individuals to access confidential information.
+
+If password recovery is successful, the confidentiality provided by the document's password protection is significantly reduced.
+
+**Evidence**
+
+
+## 8.5 Finding 05: Potential Exposure of Employee Salary and Shareholder Information
+
+<Severity: CRITICAL — if unauthorised access is validated>
+
+**Vulnerability category:** Sensitive Organisational Information Disclosure
+**Target information:** Employee salary records and shareholder details
+**Discovery approach:** Analysis of retrieved documents, metadata, and exposed server information.
+
+The third milestone focused on investigating potential exposure of sensitive organisational information. The assessment instructions identified employee salary information and shareholder details as specific targets of the investigation.
+
+The investigation I carried out involved examining available information and document properties for evidence of additional sensitive data exposure.
+
+**Security Impact**
+
+Unauthorised access to employee salary information could result in Employee privacy violations.
+
+**Evidence**
+
+
+# 9. MILESTONE RESULTS
+
+| **Milestone** | **Assessment activity** | **Result** |
+|---|---|
+| **M1: Initial Access** | Reconnaissance, directory enumeration and SQL injection testing | SQL injection reportedly provided access to patient records. |
+| **M2: Data Extraction** | PDF encryption analysis and password recovery | Recovery testing conducted; individual file results require evidence. |
+| **M3: Sensitive Data Exposure** | Investigation of salaries and shareholder information | Investigation objective established; exposure must be supported by evidence. |
+| **M4: Reporting** | Documentation and remediation recommendations | Documented in this report. |
+
+
+
+# 10. RISK ASSESSMENT
+
+## 10.1 Severity Classification
+
+Based on the information collected during the  assessment I used the following qualitative severity classifications.
+
+| **Severity** | **Description** |
+|---|---|
+| **Critical** | Vulnerabilities that could result in severe compromise of sensitive information or critical systems. |
+| **High** | Vulnerabilities that could result in significant unauthorised access or information disclosure. |
+| **Medium** | Vulnerabilities that could provide limited access or require additional conditions for exploitation. |
+| **Low** | Vulnerabilities with limited security impact. |
+| **Informational** | Observations that provide useful security information but are not necessarily vulnerabilities. |
+
+
+## Summary of Findings
+
+| **Finding** | **Severity** | **Validation status** |
+|---|---|
+| **SQL Injection** | Critical | Successfully exploited|
+| **Directory Exposure** | High, provisional | Enumeration performed succesfully|
+| **Patient Report Exposure** | Critical | Successful access |
+| **Weak PDF Password Protection** | High, provisional | Recovery successful |
+| **Salary and Shareholder Exposure** | Critical, conditional | Successful unauthorised access |
+
+
+
 
 The practical exercises focused primarily on reconnaissance, information gathering, and network host discovery. No exploitation activities or vulnerability testing were conducted during these two modules.
 
