@@ -237,9 +237,6 @@ The reconnaissance phase provided an initial understanding of the target's publi
 
 # 8. VULNERABILITY ASSESSMENT
 
-For the second activity, I used **Zenmap** to conduct network discovery and scanning within my local network. The exercise involved identifying my local IP address and subnet, discovering active hosts, determining their corresponding IP and MAC addresses, and generating a network topology to visualize the discovered devices.
-
-
 ## 8.1 Finding 01: SQL Injection Vulnerability
 
 <Severity: CRITICAL>
